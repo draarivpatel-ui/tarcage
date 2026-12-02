@@ -33,7 +33,7 @@ export function validateTarPath(entryPath, options = {}) {
   if (CONTROL_RE.test(entryPath) || UNPAIRED_SURROGATE_RE.test(entryPath)) add(C.CONTROL_CHARACTER, 'control, bidi, invisible formatting, or unpaired surrogate characters are not allowed');
   if (entryPath.includes('\\')) add(C.BACKSLASH_SEPARATOR, 'backslash path separators are not allowed');
 
-  const hadTrailingSlash = /\/+$/.test(entryPath);
+  const hadTrailingSlash = entryPath.endsWith('/');
   const rawSegments = entryPath.split('/');
   while (rawSegments.length > 0 && rawSegments[rawSegments.length - 1] === '') rawSegments.pop();
   const segments = [];

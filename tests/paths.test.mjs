@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
 import { collisionKey, validateTarPath, inspectTar } from '../src/index.mjs';
 import { directory, file, makeTar, symlink } from './helpers.mjs';
 
@@ -310,3 +311,12 @@ for (const [name, value] of [
     assert.equal(result.findings[0].code, 'TARCAGE_CONTROL_CHARACTER');
   });
 }
+
+test('long non-trailing slash run is validated quickly', () => {
+  const value = '/'.repeat(50000) + 'x';
+  const started = performance.now();
+  const result = validateTarPath(value);
+  const elapsed = performance.now() - started;
+  assert.equal(result.hadTrailingSlash, false);
+  assert.ok(elapsed < 1000, `validation took ${elapsed.toFixed(0)} ms`);
+});
